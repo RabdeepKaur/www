@@ -2,6 +2,7 @@ import Image from "next/image";
 import { FC, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Copy } from "components/svgs";
+import {Check  } from 'lucide-react';
 import { CodeBlock } from "components/elements";
 import { useCopyToClipboard, useIntersection } from "react-use";
 import { trackEvent } from "lib/posthog";
@@ -13,6 +14,7 @@ type GetStartedStep =
 
 const GetStarted = () => {
   const [selectedSlide, setSelectedSlide] = useState(0);
+
 
   const handleClick = (id: number) => {
     setSelectedSlide(id);
@@ -148,14 +150,23 @@ const GetStartedSlide: FC<GetStartedSlideProps> = ({
   step,
 }) => {
   const [_, copyToClipboard] = useCopyToClipboard();
+  const [copied, setCopied] = useState(false);
   // React splide is 0-indexed
   const adjustedNumber = number + 1;
+  // Shifted the button handle code 
+   const handleCopy = () => {
+    trackEvent(step);
+    copyToClipboard(command);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1000);
+  };
+
 
   return (
     <div
       onMouseEnter={() => handleClick(number)}
       className={clsx(
-        "group relative h-max min-w-max cursor-pointer cursor-pointer rounded-2xl p-[1px] transition after:rounded-2xl",
+        "group relative h-max min-w-max  cursor-pointer rounded-2xl p-[1px] transition after:rounded-2xl",
         isSelected
           ? clsx("bg-gradient-to-r to-transparent", gradient)
           : "transparent",
@@ -183,12 +194,9 @@ const GetStartedSlide: FC<GetStartedSlideProps> = ({
           $ {command}
           <button
             className="absolute right-3 rounded-lg border border-transparent p-1 hover:border-[#484848] hover:bg-[#343434] dark:text-head"
-            onClick={() => {
-              trackEvent(step);
-              copyToClipboard(command);
-            }}
+            onClick={handleCopy}
           >
-            <Copy />
+             {copied ? < Check className="text-yellow-300/70" /> : <Copy />}
           </button>
         </div>
 
